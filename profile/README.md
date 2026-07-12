@@ -33,10 +33,10 @@ request ──▶ LLM advisor (sealed, proposal-only)
         commit + append-only audit ledger
 ```
 
-The catalog (140+ implemented actors, ISIC-classified, machine-readable
-maturity and demo links) lives in
+**Browse the full catalog at <https://cloud-itonami.github.io/>** —
+144 implemented actors, generated from
 [`kotoba-lang/industry`](https://github.com/kotoba-lang/industry)'s
-registry. Each repo ships its business model (customer, pricing shapes,
+machine-readable registry (maturity, repos, demo links). Each repo ships its business model (customer, pricing shapes,
 unit economics), an operator quickstart (fork → production), and the
 policy tests that ARE the compliance contract.
 
