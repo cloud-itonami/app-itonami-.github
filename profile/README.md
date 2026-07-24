@@ -17,8 +17,8 @@ execution records, not mockups:
 
 | Demo | What it replaces | The governed difference |
 |---|---|---|
-| **[Meta Job Search](https://cloud-itonami.github.io/cloud-itonami-isic-6399/)** ([repo](https://github.com/cloud-itonami/cloud-itonami-isic-6399)) | Indeed-style job aggregators | Stale vacancies, pay misstatements, unconsented republication and discriminatory ads are HARD-refused before the index; corrections/delistings carry numbered records (職業安定法5条の4 as software) |
-| **[Talent Board](https://cloud-itonami.github.io/cloud-itonami-isic-6310/)** ([repo](https://github.com/cloud-itonami/cloud-itonami-isic-6310)) | kaonavi-style HR SaaS | Protected attributes can never ground an evaluation or transfer, reports disclose only purpose-allowed columns, and your people data stays in YOUR store |
+| **[Meta Job Search](https://cloud-itonami.github.io/cloud-itonami-isic-6399/)** ([repo](https://github.com/cloud-itonami/cloud-itonami-isic-6399)) | Job aggregators worldwide — Indeed, LinkedIn Jobs, Glassdoor, ZipRecruiter, Monster, Seek, Naukri | Stale vacancies, pay misstatements, unconsented republication and discriminatory ads are HARD-refused before the index; corrections/delistings carry numbered records (職業安定法5条の4 as software) |
+| **[Talent Board](https://cloud-itonami.github.io/cloud-itonami-isic-6310/)** ([repo](https://github.com/cloud-itonami/cloud-itonami-isic-6310)) | HR/HCM systems worldwide — Workday, SAP SuccessFactors, BambooHR, Personio, Rippling, HiBob, kaonavi | Protected attributes can never ground an evaluation or transfer, reports disclose only purpose-allowed columns, and your people data stays in YOUR store |
 
 ## The pattern
 
