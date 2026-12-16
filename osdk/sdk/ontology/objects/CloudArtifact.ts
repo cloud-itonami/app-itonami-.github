@@ -2,8 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DeploymentPipeline } from './DeploymentPipeline.js';
-import type { PolicyDefinition } from './PolicyDefinition.js';
 import type { InfrastructureNode } from './InfrastructureNode.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,22 +21,25 @@ import type {
 export namespace CloudArtifact {
   export type PropertyKeys =
     | 'artifactName'
-    | 'artifactType'
+    | 'artifactVersion'
+    | 'buildDurationSeconds'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeployed'
     | 'lastDeployedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'version';
+    | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly deployingPipelines: DeploymentPipeline.ObjectSet;
-    readonly governingPolicies: PolicyDefinition.ObjectSet;
-    readonly hostingNodes: InfrastructureNode.ObjectSet;
+    readonly hostingNode: $SingleLinkAccessor<InfrastructureNode>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -48,9 +52,21 @@ export namespace CloudArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactType'
+     *   display name: 'ArtifactVersion'
      */
-    readonly artifactType: $PropType['string'] | undefined;
+    readonly artifactVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuildDurationSeconds'
+     */
+    readonly buildDurationSeconds: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -84,15 +100,21 @@ export namespace CloudArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployed'
-     */
-    readonly isDeployed: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastDeployedAt'
      */
     readonly lastDeployedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,12 +127,6 @@ export namespace CloudArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Version'
-     */
-    readonly version: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -141,7 +157,7 @@ export interface CloudArtifact extends $ObjectTypeDefinition {
     strictProps: CloudArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CloudArtifact';
-    description: 'A deployable cloud resource or package managed within the Itonami platform.';
+    description: 'A deployable cloud artifact managed under governance controls.';
     displayName: 'Cloud Artifact';
     icon: {
       type: 'blueprint';
@@ -150,15 +166,16 @@ export interface CloudArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       deployingPipelines: $ObjectMetadata.Link<DeploymentPipeline, true>;
-      governingPolicies: $ObjectMetadata.Link<PolicyDefinition, true>;
-      hostingNodes: $ObjectMetadata.Link<InfrastructureNode, true>;
+      hostingNode: $ObjectMetadata.Link<InfrastructureNode, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -173,9 +190,21 @@ export interface CloudArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactType'
+       *   display name: 'ArtifactVersion'
        */
-      artifactType: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuildDurationSeconds'
+       */
+      buildDurationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +238,21 @@ export interface CloudArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployed'
-       */
-      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastDeployedAt'
        */
       lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,12 +265,6 @@ export interface CloudArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Version'
-       */
-      version: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.CloudArtifact';
     status: 'ACTIVE';

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activatePolicy {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,6 +59,18 @@ export namespace activatePolicy {
       nullable: true;
       type: 'boolean';
     };
+    lastModifiedAt: {
+      displayName: 'LastModifiedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     policyCategory: {
       displayName: 'PolicyCategory';
       multiplicity: false;
@@ -63,6 +81,12 @@ export namespace activatePolicy {
       displayName: 'PolicyName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,9 +104,11 @@ export namespace activatePolicy {
   };
 
   /**
-   * Enable a policy definition so that it begins constraining associated artifacts and nodes.
+   * Activates a policy definition to begin enforcement against linked nodes and pipelines.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,9 +123,15 @@ export namespace activatePolicy {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly policyCategory: ActionParam.PrimitiveType<'string'>;
 
     readonly policyName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace activatePolicy {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Enable a policy definition so that it begins constraining associated artifacts and nodes.
+     * Activates a policy definition to begin enforcement against linked nodes and pipelines.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activatePolicy.Params,
@@ -124,12 +156,13 @@ export namespace activatePolicy {
 }
 
 /**
- * Enable a policy definition so that it begins constraining associated artifacts and nodes.
+ * Activates a policy definition to begin enforcement against linked nodes and pipelines.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} enforcementLevel
@@ -137,15 +170,18 @@ export namespace activatePolicy {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} policyCategory
  * @param {ActionParam.PrimitiveType<"string">} policyName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activatePolicy extends ActionDefinition<activatePolicy.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activatePolicy';
-    description: 'Enable a policy definition so that it begins constraining associated artifacts and nodes.';
+    description: 'Activates a policy definition to begin enforcement against linked nodes and pipelines.';
     displayName: 'Activate Policy';
     modifiedEntities: {
       PolicyDefinition: {

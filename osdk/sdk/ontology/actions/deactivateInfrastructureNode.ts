@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deactivateInfrastructureNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     cpuCapacity: {
       displayName: 'CpuCapacity';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,14 +53,14 @@ export namespace deactivateInfrastructureNode {
       nullable: false;
       type: 'string';
     };
-    isHealthy: {
-      displayName: 'IsHealthy';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    memoryGb: {
-      displayName: 'MemoryGb';
+    memoryCapacityGiB: {
+      displayName: 'MemoryCapacityGiB';
       multiplicity: false;
       nullable: true;
       type: 'double';
@@ -65,10 +71,28 @@ export namespace deactivateInfrastructureNode {
       nullable: false;
       type: 'string';
     };
-    region: {
-      displayName: 'Region';
+    nodeRole: {
+      displayName: 'NodeRole';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    provisionedAt: {
+      displayName: 'ProvisionedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,10 +110,12 @@ export namespace deactivateInfrastructureNode {
   };
 
   /**
-   * Mark an infrastructure node as unhealthy and schedule it for decommissioning.
+   * Deactivates an infrastructure node and drains its hosted artifacts.
    */
   export interface Params {
-    readonly cpuCapacity: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cpuCapacity: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +127,19 @@ export namespace deactivateInfrastructureNode {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isHealthy?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly memoryGb?: ActionParam.PrimitiveType<'double'> | null;
+    readonly memoryCapacityGiB?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly nodeName: ActionParam.PrimitiveType<'string'>;
 
-    readonly region: ActionParam.PrimitiveType<'string'>;
+    readonly nodeRole: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly provisionedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace deactivateInfrastructureNode {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark an infrastructure node as unhealthy and schedule it for decommissioning.
+     * Deactivates an infrastructure node and drains its hosted artifacts.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deactivateInfrastructureNode.Params,
@@ -132,29 +164,33 @@ export namespace deactivateInfrastructureNode {
 }
 
 /**
- * Mark an infrastructure node as unhealthy and schedule it for decommissioning.
+ * Deactivates an infrastructure node and drains its hosted artifacts.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} cpuCapacity
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} cpuCapacity
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isHealthy]
- * @param {ActionParam.PrimitiveType<"double">} [memoryGb]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"double">} [memoryCapacityGiB]
  * @param {ActionParam.PrimitiveType<"string">} nodeName
- * @param {ActionParam.PrimitiveType<"string">} region
+ * @param {ActionParam.PrimitiveType<"string">} nodeRole
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [provisionedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deactivateInfrastructureNode extends ActionDefinition<deactivateInfrastructureNode.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deactivateInfrastructureNode';
-    description: 'Mark an infrastructure node as unhealthy and schedule it for decommissioning.';
+    description: 'Deactivates an infrastructure node and drains its hosted artifacts.';
     displayName: 'Deactivate Infrastructure Node';
     modifiedEntities: {
       InfrastructureNode: {

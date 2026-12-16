@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CloudArtifact } from './CloudArtifact.js';
 import type { InfrastructureNode } from './InfrastructureNode.js';
+import type { DeploymentPipeline } from './DeploymentPipeline.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,6 +18,7 @@ import type {
 
 export namespace PolicyDefinition {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'enforcementLevel'
@@ -25,17 +26,26 @@ export namespace PolicyDefinition {
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'lastModifiedAt'
+    | 'ontologyVerificationState'
     | 'policyCategory'
     | 'policyName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly constrainingPolicies: InfrastructureNode.ObjectSet;
-    readonly governedArtifacts: $SingleLinkAccessor<CloudArtifact>;
+    readonly applicableNodes: InfrastructureNode.ObjectSet;
+    readonly constrainingPolicies: DeploymentPipeline.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,6 +91,18 @@ export namespace PolicyDefinition {
     /**
      *   property status: active
      *
+     *   display name: 'LastModifiedAt'
+     */
+    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PolicyCategory'
      */
     readonly policyCategory: $PropType['string'] | undefined;
@@ -90,6 +112,12 @@ export namespace PolicyDefinition {
      *   display name: 'PolicyName'
      */
     readonly policyName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +160,7 @@ export interface PolicyDefinition extends $ObjectTypeDefinition {
     strictProps: PolicyDefinition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PolicyDefinition';
-    description: 'A governance policy that constrains or governs cloud artifact deployments and infrastructure usage.';
+    description: 'A declarative policy governing artifact deployment and infrastructure access.';
     displayName: 'Policy Definition';
     icon: {
       type: 'blueprint';
@@ -141,19 +169,25 @@ export interface PolicyDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      constrainingPolicies: $ObjectMetadata.Link<InfrastructureNode, true>;
-      governedArtifacts: $ObjectMetadata.Link<CloudArtifact, false>;
+      applicableNodes: $ObjectMetadata.Link<InfrastructureNode, true>;
+      constrainingPolicies: $ObjectMetadata.Link<DeploymentPipeline, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,6 +233,18 @@ export interface PolicyDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LastModifiedAt'
+       */
+      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PolicyCategory'
        */
       policyCategory: $PropertyDef<'string', 'nullable', 'single'>;
@@ -208,6 +254,12 @@ export interface PolicyDefinition extends $ObjectTypeDefinition {
        *   display name: 'PolicyName'
        */
       policyName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

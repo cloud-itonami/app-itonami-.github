@@ -2,107 +2,126 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.itonamicloudartifact.ontology
+(ontology cloud.itonami.clouditonamigovernance.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-.github")
-  (:iri-base "https://itonami.cloud/ns/itonami-cloud-artifact#")
+  (:iri-base "https://itonami.cloud/ns/cloud-itonami-governance#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :itonami-cloud-artifact/CloudArtifact
+  (class :cloud-itonami-governance/CloudArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-cloud-artifact/DomainGovernedArtifact])
-    (:primary-key :itonami-cloud-artifact/entityId)
-    (:required [:itonami-cloud-artifact/entityId :itonami-cloud-artifact/artifactName :itonami-cloud-artifact/artifactType :itonami-cloud-artifact/version :itonami-cloud-artifact/isDeployed :itonami-cloud-artifact/lastDeployedAt])
-    (:invariant "An artifact must transition through draft, staged, and deployed states in order; no state may be skipped.")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :cloud-itonami-governance/entityId)
+    (:required [:cloud-itonami-governance/entityId :cloud-itonami-governance/artifactName :cloud-itonami-governance/artifactVersion :cloud-itonami-governance/lastDeployedAt :cloud-itonami-governance/buildDurationSeconds])
+    (:invariant "A CloudArtifact may only transition to VALIDATE_AND_EXECUTE if a binding GovernanceRecord exists with decisionType APPROVAL.")
+    (:meaning "Gatekeeper"))
 
-  (class :itonami-cloud-artifact/DeploymentPipeline
+  (class :cloud-itonami-governance/DeploymentPipeline
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-cloud-artifact/DomainGovernedArtifact])
-    (:primary-key :itonami-cloud-artifact/entityId)
-    (:required [:itonami-cloud-artifact/entityId :itonami-cloud-artifact/pipelineName :itonami-cloud-artifact/triggerEvent :itonami-cloud-artifact/runCount :itonami-cloud-artifact/successRate :itonami-cloud-artifact/lastRunAt])
-    (:invariant "Every pipeline run must produce a terminal status (success or failure) within the configured timeout window.")
-    (:meaning "observer"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :cloud-itonami-governance/entityId)
+    (:required [:cloud-itonami-governance/entityId :cloud-itonami-governance/pipelineName :cloud-itonami-governance/pipelineStatus :cloud-itonami-governance/retryCount :cloud-itonami-governance/totalDurationSeconds :cloud-itonami-governance/startedAt :cloud-itonami-governance/completedAt])
+    (:invariant "An InfrastructureNode with isActive=false must not host any CloudArtifact with executionMode VALIDATE_AND_EXECUTE.")
+    (:meaning "Resource Enforcer"))
 
-  (class :itonami-cloud-artifact/GovernanceRecord
+  (class :cloud-itonami-governance/GovernanceRecord
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-cloud-artifact/DomainGovernedArtifact])
-    (:primary-key :itonami-cloud-artifact/entityId)
-    (:required [:itonami-cloud-artifact/entityId :itonami-cloud-artifact/recordType :itonami-cloud-artifact/actorId :itonami-cloud-artifact/isApproved :itonami-cloud-artifact/approvedAt])
-    (:invariant "A blocking-level policy must be evaluated before any artifact reaches the deployed state.")
-    (:meaning "guardian"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :cloud-itonami-governance/entityId)
+    (:required [:cloud-itonami-governance/entityId :cloud-itonami-governance/decisionType :cloud-itonami-governance/approverId :cloud-itonami-governance/rationale :cloud-itonami-governance/decidedAt :cloud-itonami-governance/isBinding])
+    (:invariant "A DeploymentPipeline with status RUNNING must have at least one active PolicyDefinition linked via policyConstrainsPipeline.")
+    (:meaning "Compliance Boundary"))
 
-  (class :itonami-cloud-artifact/InfrastructureNode
+  (class :cloud-itonami-governance/InfrastructureNode
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-cloud-artifact/DomainGovernedArtifact])
-    (:primary-key :itonami-cloud-artifact/entityId)
-    (:required [:itonami-cloud-artifact/entityId :itonami-cloud-artifact/nodeName :itonami-cloud-artifact/region :itonami-cloud-artifact/cpuCapacity :itonami-cloud-artifact/memoryGb :itonami-cloud-artifact/isHealthy])
-    (:invariant "An infrastructure node flagged as unhealthy must have no active artifact deployments within 60 seconds.")
-    (:meaning "sentinel"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :cloud-itonami-governance/entityId)
+    (:required [:cloud-itonami-governance/entityId :cloud-itonami-governance/nodeName :cloud-itonami-governance/nodeRole :cloud-itonami-governance/cpuCapacity :cloud-itonami-governance/memoryCapacityGiB :cloud-itonami-governance/isActive :cloud-itonami-governance/provisionedAt])
+    (:invariant "Every CloudArtifact with a non-null lastDeployedAt must be traceable to a DeploymentPipeline linked via artifactDeployedViaPipeline.")
+    (:meaning "Audit Trail"))
 
-  (class :itonami-cloud-artifact/PolicyDefinition
+  (class :cloud-itonami-governance/PolicyDefinition
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-cloud-artifact/DomainGovernedArtifact])
-    (:primary-key :itonami-cloud-artifact/entityId)
-    (:required [:itonami-cloud-artifact/entityId :itonami-cloud-artifact/policyName :itonami-cloud-artifact/policyCategory :itonami-cloud-artifact/enforcementLevel :itonami-cloud-artifact/isActive])
-    (:invariant "Every governance record must be immutable once approved; no modifications are permitted after approval.")
-    (:meaning "archivist"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :cloud-itonami-governance/entityId)
+    (:required [:cloud-itonami-governance/entityId :cloud-itonami-governance/policyName :cloud-itonami-governance/policyCategory :cloud-itonami-governance/enforcementLevel :cloud-itonami-governance/isActive :cloud-itonami-governance/lastModifiedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A declarative policy governing artifact deployment and infrastructure access."))
 
-  (relation :itonami-cloud-artifact/deployedByPipeline
-    (:from :itonami-cloud-artifact/CloudArtifact)
-    (:to :itonami-cloud-artifact/DeploymentPipeline)
-    (:foreign-key :itonami-cloud-artifact/entityId))
+  (relation :cloud-itonami-governance/artifactDeployedViaPipeline
+    (:from :cloud-itonami-governance/CloudArtifact)
+    (:to :cloud-itonami-governance/DeploymentPipeline)
+    (:foreign-key :cloud-itonami-governance/entityId))
 
-  (relation :itonami-cloud-artifact/governedByPolicy
-    (:from :itonami-cloud-artifact/CloudArtifact)
-    (:to :itonami-cloud-artifact/PolicyDefinition)
-    (:foreign-key :itonami-cloud-artifact/entityId))
+  (relation :cloud-itonami-governance/pipelineGovernedByRecord
+    (:from :cloud-itonami-governance/DeploymentPipeline)
+    (:to :cloud-itonami-governance/GovernanceRecord)
+    (:foreign-key :cloud-itonami-governance/entityId))
 
-  (relation :itonami-cloud-artifact/hostedOnNode
-    (:from :itonami-cloud-artifact/CloudArtifact)
-    (:to :itonami-cloud-artifact/InfrastructureNode)
-    (:foreign-key :itonami-cloud-artifact/entityId))
+  (relation :cloud-itonami-governance/nodeHostsArtifact
+    (:from :cloud-itonami-governance/InfrastructureNode)
+    (:to :cloud-itonami-governance/CloudArtifact)
+    (:foreign-key :cloud-itonami-governance/entityId))
 
-  (relation :itonami-cloud-artifact/auditedByRecord
-    (:from :itonami-cloud-artifact/DeploymentPipeline)
-    (:to :itonami-cloud-artifact/GovernanceRecord)
-    (:foreign-key :itonami-cloud-artifact/entityId))
+  (relation :cloud-itonami-governance/policyAppliesToNode
+    (:from :cloud-itonami-governance/PolicyDefinition)
+    (:to :cloud-itonami-governance/InfrastructureNode)
+    (:foreign-key :cloud-itonami-governance/entityId))
 
-  (relation :itonami-cloud-artifact/constrainsNode
-    (:from :itonami-cloud-artifact/PolicyDefinition)
-    (:to :itonami-cloud-artifact/InfrastructureNode)
-    (:foreign-key :itonami-cloud-artifact/entityId))
+  (relation :cloud-itonami-governance/policyConstrainsPipeline
+    (:from :cloud-itonami-governance/PolicyDefinition)
+    (:to :cloud-itonami-governance/DeploymentPipeline)
+    (:foreign-key :cloud-itonami-governance/entityId))
 
-  (action :itonami-cloud-artifact/deploy-artifact
-    (:target :itonami-cloud-artifact/CloudArtifact)
+  (cross-relation :cloud-itonami-governance/cloudItonamiGovernanceToRepositoryAnchor
+    (:from :cloud-itonami-governance/CloudArtifact)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :cloud-itonami-governance/repositoryAnchorId))
+
+  (cross-relation :cloud-itonami-governance/cloudItonamiGovernanceToCanonicalParent
+    (:from :cloud-itonami-governance/CloudArtifact)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :cloud-itonami-governance/canonicalTargetId))
+
+  (action :cloud-itonami-governance/deploy-artifact
+    (:target :cloud-itonami-governance/CloudArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Trigger a deployment of the selected cloud artifact through its associated pipeline."))
+    (:meaning "Initiates a governed deployment of a cloud artifact through its associated pipeline."))
 
-  (action :itonami-cloud-artifact/approve-governance-record
-    (:target :itonami-cloud-artifact/GovernanceRecord)
+  (action :cloud-itonami-governance/rerun-deployment-pipeline
+    (:target :cloud-itonami-governance/DeploymentPipeline)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a governance record as approved and record the approval timestamp."))
+    (:meaning "Triggers a re-execution of a failed or completed deployment pipeline."))
 
-  (action :itonami-cloud-artifact/deactivate-infrastructure-node
-    (:target :itonami-cloud-artifact/InfrastructureNode)
+  (action :cloud-itonami-governance/approve-governance-record
+    (:target :cloud-itonami-governance/GovernanceRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark an infrastructure node as unhealthy and schedule it for decommissioning."))
+    (:meaning "Marks a governance record as approved and binding for downstream actions."))
 
-  (action :itonami-cloud-artifact/activate-policy
-    (:target :itonami-cloud-artifact/PolicyDefinition)
+  (action :cloud-itonami-governance/deactivate-infrastructure-node
+    (:target :cloud-itonami-governance/InfrastructureNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Enable a policy definition so that it begins constraining associated artifacts and nodes."))
+    (:meaning "Deactivates an infrastructure node and drains its hosted artifacts."))
 
-  (action :itonami-cloud-artifact/rerun-deployment-pipeline
-    (:target :itonami-cloud-artifact/DeploymentPipeline)
+  (action :cloud-itonami-governance/activate-policy
+    (:target :cloud-itonami-governance/PolicyDefinition)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Manually trigger a re-execution of the deployment pipeline for the selected artifact."))
+    (:meaning "Activates a policy definition to begin enforcement against linked nodes and pipelines."))
 
 )

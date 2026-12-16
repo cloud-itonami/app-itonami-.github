@@ -17,10 +17,22 @@ export namespace deployArtifact {
       nullable: false;
       type: 'string';
     };
-    artifactType: {
-      displayName: 'ArtifactType';
+    artifactVersion: {
+      displayName: 'ArtifactVersion';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    buildDurationSeconds: {
+      displayName: 'BuildDurationSeconds';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,17 +65,23 @@ export namespace deployArtifact {
       nullable: false;
       type: 'string';
     };
-    isDeployed: {
-      displayName: 'IsDeployed';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     lastDeployedAt: {
       displayName: 'LastDeployedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,21 +95,19 @@ export namespace deployArtifact {
       nullable: false;
       type: 'string';
     };
-    version: {
-      displayName: 'Version';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Trigger a deployment of the selected cloud artifact through its associated pipeline.
+   * Initiates a governed deployment of a cloud artifact through its associated pipeline.
    */
   export interface Params {
     readonly artifactName: ActionParam.PrimitiveType<'string'>;
 
-    readonly artifactType: ActionParam.PrimitiveType<'string'>;
+    readonly artifactVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly buildDurationSeconds?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,21 +119,21 @@ export namespace deployArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastDeployedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly lastDeployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly version: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger a deployment of the selected cloud artifact through its associated pipeline.
+     * Initiates a governed deployment of a cloud artifact through its associated pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployArtifact.Params,
@@ -132,29 +148,31 @@ export namespace deployArtifact {
 }
 
 /**
- * Trigger a deployment of the selected cloud artifact through its associated pipeline.
+ * Initiates a governed deployment of a cloud artifact through its associated pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} artifactName
- * @param {ActionParam.PrimitiveType<"string">} artifactType
+ * @param {ActionParam.PrimitiveType<"string">} artifactVersion
+ * @param {ActionParam.PrimitiveType<"integer">} [buildDurationSeconds]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeployed]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastDeployedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastDeployedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} version
  */
 export interface deployArtifact extends ActionDefinition<deployArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployArtifact';
-    description: 'Trigger a deployment of the selected cloud artifact through its associated pipeline.';
+    description: 'Initiates a governed deployment of a cloud artifact through its associated pipeline.';
     displayName: 'Deploy Artifact';
     modifiedEntities: {
       CloudArtifact: {

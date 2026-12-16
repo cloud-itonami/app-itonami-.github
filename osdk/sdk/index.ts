@@ -13,8 +13,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CloudArtifact,
   DeploymentPipeline,
+  RepositoryAnchor,
   GovernanceRecord,
   InfrastructureNode,
+  SekaiShushuDomain,
   PolicyDefinition,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
