@@ -18,31 +18,41 @@ import type {
 
 export namespace InfrastructureNode {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'cpuCapacity'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isHealthy'
-    | 'memoryGb'
+    | 'isActive'
+    | 'memoryCapacityGiB'
     | 'nodeName'
-    | 'region'
+    | 'nodeRole'
+    | 'ontologyVerificationState'
+    | 'provisionedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly constrainedNodes: $SingleLinkAccessor<PolicyDefinition>;
-    readonly hostedArtifacts: $SingleLinkAccessor<CloudArtifact>;
+    readonly governingPolicies: $SingleLinkAccessor<PolicyDefinition>;
+    readonly hostedArtifacts: CloudArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CpuCapacity'
      */
-    readonly cpuCapacity: $PropType['integer'] | undefined;
+    readonly cpuCapacity: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +86,15 @@ export namespace InfrastructureNode {
     /**
      *   property status: active
      *
-     *   display name: 'IsHealthy'
+     *   display name: 'IsActive'
      */
-    readonly isHealthy: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MemoryGb'
+     *   display name: 'MemoryCapacityGiB'
      */
-    readonly memoryGb: $PropType['double'] | undefined;
+    readonly memoryCapacityGiB: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +104,27 @@ export namespace InfrastructureNode {
     /**
      *   property status: active
      *
-     *   display name: 'Region'
+     *   display name: 'NodeRole'
      */
-    readonly region: $PropType['string'] | undefined;
+    readonly nodeRole: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProvisionedAt'
+     */
+    readonly provisionedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +167,7 @@ export interface InfrastructureNode extends $ObjectTypeDefinition {
     strictProps: InfrastructureNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InfrastructureNode';
-    description: 'A compute or storage node within the Itonami cloud infrastructure.';
+    description: 'A compute or network node within the cloud infrastructure topology.';
     displayName: 'Infrastructure Node';
     icon: {
       type: 'blueprint';
@@ -148,14 +176,14 @@ export interface InfrastructureNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      constrainedNodes: $ObjectMetadata.Link<PolicyDefinition, false>;
-      hostedArtifacts: $ObjectMetadata.Link<CloudArtifact, false>;
+      governingPolicies: $ObjectMetadata.Link<PolicyDefinition, false>;
+      hostedArtifacts: $ObjectMetadata.Link<CloudArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +192,15 @@ export interface InfrastructureNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CpuCapacity'
        */
-      cpuCapacity: $PropertyDef<'integer', 'nullable', 'single'>;
+      cpuCapacity: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +234,15 @@ export interface InfrastructureNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsHealthy'
+       *   display name: 'IsActive'
        */
-      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MemoryGb'
+       *   display name: 'MemoryCapacityGiB'
        */
-      memoryGb: $PropertyDef<'double', 'nullable', 'single'>;
+      memoryCapacityGiB: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +252,27 @@ export interface InfrastructureNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Region'
+       *   display name: 'NodeRole'
        */
-      region: $PropertyDef<'string', 'nullable', 'single'>;
+      nodeRole: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProvisionedAt'
+       */
+      provisionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

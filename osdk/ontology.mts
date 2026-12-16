@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-.github under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,23 @@ export const objCloudArtifact = defineObject({
   apiName: "CloudArtifact",
   displayName: "Cloud Artifact",
   pluralDisplayName: "Cloud Artifacts",
-  description: "A deployable cloud resource or package managed within the Itonami platform.",
+  description: "A deployable cloud artifact managed under governance controls.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     artifactName: str(),
-    artifactType: str(),
-    version: str(),
-    isDeployed: bool(),
+    artifactVersion: str(),
     lastDeployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    buildDurationSeconds: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,21 +154,25 @@ export const objDeploymentPipeline = defineObject({
   apiName: "DeploymentPipeline",
   displayName: "Deployment Pipeline",
   pluralDisplayName: "Deployment Pipelines",
-  description: "An automated pipeline that builds, tests, and deploys cloud artifacts.",
+  description: "An orchestrated pipeline that deploys cloud artifacts through governed stages.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     pipelineName: str(),
-    triggerEvent: str(),
-    runCount: int(),
-    successRate: dbl(),
-    lastRunAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    pipelineStatus: str(),
+    retryCount: int(),
+    totalDurationSeconds: int(),
+    startedAt: ts(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,20 +182,24 @@ export const objGovernanceRecord = defineObject({
   apiName: "GovernanceRecord",
   displayName: "Governance Record",
   pluralDisplayName: "Governance Records",
-  description: "An audit or compliance record tracking changes and approvals within the Itonami cloud environment.",
+  description: "An audit record capturing governance decisions and approvals.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    recordType: str(),
-    actorId: str(),
-    isApproved: bool(),
-    approvedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    decisionType: str(),
+    approverId: str(),
+    rationale: str(),
+    decidedAt: ts(),
+    isBinding: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,21 +209,25 @@ export const objInfrastructureNode = defineObject({
   apiName: "InfrastructureNode",
   displayName: "Infrastructure Node",
   pluralDisplayName: "Infrastructure Nodes",
-  description: "A compute or storage node within the Itonami cloud infrastructure.",
+  description: "A compute or network node within the cloud infrastructure topology.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     nodeName: str(),
-    region: str(),
-    cpuCapacity: int(),
-    memoryGb: dbl(),
-    isHealthy: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    nodeRole: str(),
+    cpuCapacity: dbl(),
+    memoryCapacityGiB: dbl(),
+    isActive: bool(),
+    provisionedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,7 +237,7 @@ export const objPolicyDefinition = defineObject({
   apiName: "PolicyDefinition",
   displayName: "Policy Definition",
   pluralDisplayName: "Policy Definitions",
-  description: "A governance policy that constrains or governs cloud artifact deployments and infrastructure usage.",
+  description: "A declarative policy governing artifact deployment and infrastructure access.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -189,17 +247,21 @@ export const objPolicyDefinition = defineObject({
     policyCategory: str(),
     enforcementLevel: str(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastModifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkDeployedByPipeline = defineLink({
-  apiName: "deployedByPipeline",
+export const linkArtifactDeployedViaPipeline = defineLink({
+  apiName: "artifactDeployedViaPipeline",
   one: {
     object: objCloudArtifact,
     metadata: {
@@ -221,41 +283,32 @@ export const linkDeployedByPipeline = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGovernedByPolicy = defineLink({
-  apiName: "governedByPolicy",
+export const linkPipelineGovernedByRecord = defineLink({
+  apiName: "pipelineGovernedByRecord",
   one: {
-    object: objCloudArtifact,
+    object: objDeploymentPipeline,
     metadata: {
-      apiName: "governingPolicies",
-      displayName: "governingPolicies",
-      pluralDisplayName: "governingPolicies",
+      apiName: "governingRecords",
+      displayName: "governingRecords",
+      pluralDisplayName: "governingRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPolicyDefinition,
+    object: objGovernanceRecord,
     metadata: {
-      apiName: "governedArtifacts",
-      displayName: "governedArtifacts",
-      pluralDisplayName: "governedArtifacts",
+      apiName: "governedPipeline",
+      displayName: "governedPipeline",
+      pluralDisplayName: "governedPipeline",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkHostedOnNode = defineLink({
-  apiName: "hostedOnNode",
+export const linkNodeHostsArtifact = defineLink({
+  apiName: "nodeHostsArtifact",
   one: {
-    object: objCloudArtifact,
-    metadata: {
-      apiName: "hostingNodes",
-      displayName: "hostingNodes",
-      pluralDisplayName: "hostingNodes",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objInfrastructureNode,
     metadata: {
       apiName: "hostedArtifacts",
@@ -264,34 +317,43 @@ export const linkHostedOnNode = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objCloudArtifact,
+    metadata: {
+      apiName: "hostingNode",
+      displayName: "hostingNode",
+      pluralDisplayName: "hostingNode",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAuditedByRecord = defineLink({
-  apiName: "auditedByRecord",
+export const linkPolicyAppliesToNode = defineLink({
+  apiName: "policyAppliesToNode",
   one: {
-    object: objDeploymentPipeline,
+    object: objPolicyDefinition,
     metadata: {
-      apiName: "auditRecords",
-      displayName: "auditRecords",
-      pluralDisplayName: "auditRecords",
+      apiName: "applicableNodes",
+      displayName: "applicableNodes",
+      pluralDisplayName: "applicableNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGovernanceRecord,
+    object: objInfrastructureNode,
     metadata: {
-      apiName: "auditedPipelines",
-      displayName: "auditedPipelines",
-      pluralDisplayName: "auditedPipelines",
+      apiName: "governingPolicies",
+      displayName: "governingPolicies",
+      pluralDisplayName: "governingPolicies",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkConstrainsNode = defineLink({
-  apiName: "constrainsNode",
+export const linkPolicyConstrainsPipeline = defineLink({
+  apiName: "policyConstrainsPipeline",
   one: {
     object: objPolicyDefinition,
     metadata: {
@@ -302,85 +364,74 @@ export const linkConstrainsNode = defineLink({
     },
   },
   toMany: {
-    object: objInfrastructureNode,
+    object: objDeploymentPipeline,
     metadata: {
-      apiName: "constrainedNodes",
-      displayName: "constrainedNodes",
-      pluralDisplayName: "constrainedNodes",
+      apiName: "constrainedPipeline",
+      displayName: "constrainedPipeline",
+      pluralDisplayName: "constrainedPipeline",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "cloudItonamiGovernanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "cloudItonamiGovernanceGovernedRecords",
+      displayName: "cloudItonamiGovernanceGovernedRecords",
+      pluralDisplayName: "cloudItonamiGovernanceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCloudArtifact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "cloudItonamiGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "cloudItonamiGovernanceDomainItems",
+      displayName: "cloudItonamiGovernanceDomainItems",
+      pluralDisplayName: "cloudItonamiGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCloudArtifact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionDeployArtifact = defineCreateObjectAction({
   objectType: objCloudArtifact,
   apiName: "deploy-artifact",
   displayName: "Deploy Artifact",
-  description: "Trigger a deployment of the selected cloud artifact through its associated pipeline.",
+  description: "Initiates a governed deployment of a cloud artifact through its associated pipeline.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     artifactName: reqStr(),
-    artifactType: reqStr(),
-    version: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionApproveGovernanceRecord = defineCreateObjectAction({
-  objectType: objGovernanceRecord,
-  apiName: "approve-governance-record",
-  displayName: "Approve Governance Record",
-  description: "Mark a governance record as approved and record the approval timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    recordType: reqStr(),
-    actorId: reqStr(),
-    isApproved: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeactivateInfrastructureNode = defineCreateObjectAction({
-  objectType: objInfrastructureNode,
-  apiName: "deactivate-infrastructure-node",
-  displayName: "Deactivate Infrastructure Node",
-  description: "Mark an infrastructure node as unhealthy and schedule it for decommissioning.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    nodeName: reqStr(),
-    region: reqStr(),
-    cpuCapacity: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivatePolicy = defineCreateObjectAction({
-  objectType: objPolicyDefinition,
-  apiName: "activate-policy",
-  displayName: "Activate Policy",
-  description: "Enable a policy definition so that it begins constraining associated artifacts and nodes.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    policyName: reqStr(),
-    policyCategory: reqStr(),
-    enforcementLevel: reqStr(),
+    artifactVersion: reqStr(),
+    lastDeployedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -393,13 +444,70 @@ export const actionRerunDeploymentPipeline = defineCreateObjectAction({
   objectType: objDeploymentPipeline,
   apiName: "rerun-deployment-pipeline",
   displayName: "Rerun Deployment Pipeline",
-  description: "Manually trigger a re-execution of the deployment pipeline for the selected artifact.",
+  description: "Triggers a re-execution of a failed or completed deployment pipeline.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     pipelineName: reqStr(),
-    triggerEvent: reqStr(),
-    runCount: reqInt(),
+    pipelineStatus: reqStr(),
+    retryCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionApproveGovernanceRecord = defineCreateObjectAction({
+  objectType: objGovernanceRecord,
+  apiName: "approve-governance-record",
+  displayName: "Approve Governance Record",
+  description: "Marks a governance record as approved and binding for downstream actions.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    decisionType: reqStr(),
+    approverId: reqStr(),
+    rationale: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeactivateInfrastructureNode = defineCreateObjectAction({
+  objectType: objInfrastructureNode,
+  apiName: "deactivate-infrastructure-node",
+  displayName: "Deactivate Infrastructure Node",
+  description: "Deactivates an infrastructure node and drains its hosted artifacts.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    nodeName: reqStr(),
+    nodeRole: reqStr(),
+    cpuCapacity: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionActivatePolicy = defineCreateObjectAction({
+  objectType: objPolicyDefinition,
+  apiName: "activate-policy",
+  displayName: "Activate Policy",
+  description: "Activates a policy definition to begin enforcement against linked nodes and pipelines.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    policyName: reqStr(),
+    policyCategory: reqStr(),
+    enforcementLevel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

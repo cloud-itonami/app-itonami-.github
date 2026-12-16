@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace rerunDeploymentPipeline {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,11 +53,11 @@ export namespace rerunDeploymentPipeline {
       nullable: false;
       type: 'string';
     };
-    lastRunAt: {
-      displayName: 'LastRunAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     pipelineName: {
       displayName: 'PipelineName';
@@ -53,23 +65,35 @@ export namespace rerunDeploymentPipeline {
       nullable: false;
       type: 'string';
     };
-    runCount: {
-      displayName: 'RunCount';
+    pipelineStatus: {
+      displayName: 'PipelineStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    retryCount: {
+      displayName: 'RetryCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    successRate: {
-      displayName: 'SuccessRate';
+    startedAt: {
+      displayName: 'StartedAt';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'timestamp';
     };
-    triggerEvent: {
-      displayName: 'TriggerEvent';
+    totalDurationSeconds: {
+      displayName: 'TotalDurationSeconds';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +110,13 @@ export namespace rerunDeploymentPipeline {
   };
 
   /**
-   * Manually trigger a re-execution of the deployment pipeline for the selected artifact.
+   * Triggers a re-execution of a failed or completed deployment pipeline.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +127,19 @@ export namespace rerunDeploymentPipeline {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastRunAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly pipelineName: ActionParam.PrimitiveType<'string'>;
 
-    readonly runCount: ActionParam.PrimitiveType<'integer'>;
+    readonly pipelineStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly successRate?: ActionParam.PrimitiveType<'double'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly triggerEvent: ActionParam.PrimitiveType<'string'>;
+    readonly retryCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly totalDurationSeconds?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace rerunDeploymentPipeline {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Manually trigger a re-execution of the deployment pipeline for the selected artifact.
+     * Triggers a re-execution of a failed or completed deployment pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: rerunDeploymentPipeline.Params,
@@ -132,29 +164,33 @@ export namespace rerunDeploymentPipeline {
 }
 
 /**
- * Manually trigger a re-execution of the deployment pipeline for the selected artifact.
+ * Triggers a re-execution of a failed or completed deployment pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRunAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} pipelineName
- * @param {ActionParam.PrimitiveType<"integer">} runCount
- * @param {ActionParam.PrimitiveType<"double">} [successRate]
- * @param {ActionParam.PrimitiveType<"string">} triggerEvent
+ * @param {ActionParam.PrimitiveType<"string">} pipelineStatus
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} retryCount
+ * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} [totalDurationSeconds]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface rerunDeploymentPipeline extends ActionDefinition<rerunDeploymentPipeline.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'rerunDeploymentPipeline';
-    description: 'Manually trigger a re-execution of the deployment pipeline for the selected artifact.';
+    description: 'Triggers a re-execution of a failed or completed deployment pipeline.';
     displayName: 'Rerun Deployment Pipeline';
     modifiedEntities: {
       DeploymentPipeline: {

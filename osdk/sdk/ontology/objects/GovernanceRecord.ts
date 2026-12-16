@@ -17,41 +17,57 @@ import type {
 
 export namespace GovernanceRecord {
   export type PropertyKeys =
-    | 'actorId'
-    | 'approvedAt'
+    | 'approverId'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'decidedAt'
+    | 'decisionType'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isApproved'
-    | 'recordType'
+    | 'isBinding'
+    | 'ontologyVerificationState'
+    | 'rationale'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly auditedPipelines: $SingleLinkAccessor<DeploymentPipeline>;
+    readonly governedPipeline: $SingleLinkAccessor<DeploymentPipeline>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorId'
+     *   display name: 'ApproverId'
      */
-    readonly actorId: $PropType['string'] | undefined;
+    readonly approverId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ApprovedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly approvedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DecidedAt'
+     */
+    readonly decidedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DecisionType'
+     */
+    readonly decisionType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +95,27 @@ export namespace GovernanceRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'IsBinding'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly isBinding: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recordType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Rationale'
+     */
+    readonly rationale: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface GovernanceRecord extends $ObjectTypeDefinition {
     strictProps: GovernanceRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GovernanceRecord';
-    description: 'An audit or compliance record tracking changes and approvals within the Itonami cloud environment.';
+    description: 'An audit record capturing governance decisions and approvals.';
     displayName: 'Governance Record';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface GovernanceRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditedPipelines: $ObjectMetadata.Link<DeploymentPipeline, false>;
+      governedPipeline: $ObjectMetadata.Link<DeploymentPipeline, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,21 +182,33 @@ export interface GovernanceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActorId'
+       *   display name: 'ApproverId'
        */
-      actorId: $PropertyDef<'string', 'nullable', 'single'>;
+      approverId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ApprovedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      approvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DecidedAt'
+       */
+      decidedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DecisionType'
+       */
+      decisionType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +236,27 @@ export interface GovernanceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'IsBinding'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isBinding: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordType'
+       *   display name: 'OntologyVerificationState'
        */
-      recordType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Rationale'
+       */
+      rationale: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

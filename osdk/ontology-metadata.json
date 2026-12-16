@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-policy": {
       "apiName": "activate-policy",
-      "description": "Enable a policy definition so that it begins constraining associated artifacts and nodes.",
+      "description": "Activates a policy definition to begin enforcement against linked nodes and pipelines.",
       "displayName": "Activate Policy",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -118,6 +127,24 @@
           "required": false,
           "typeClasses": []
         },
+        "lastModifiedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastModifiedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "policyCategory": {
           "dataType": {
             "type": "string"
@@ -134,6 +161,15 @@
           "description": "",
           "displayName": "PolicyName",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -160,7 +196,7 @@
     },
     "approve-governance-record": {
       "apiName": "approve-governance-record",
-      "description": "Mark a governance record as approved and record the approval timestamp.",
+      "description": "Marks a governance record as approved and binding for downstream actions.",
       "displayName": "Approve Governance Record",
       "operations": [
         {
@@ -169,21 +205,21 @@
         }
       ],
       "parameters": {
-        "actorId": {
+        "approverId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorId",
+          "displayName": "ApproverId",
           "required": true,
           "typeClasses": []
         },
-        "approvedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ApprovedAt",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -193,6 +229,24 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "decidedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DecidedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "decisionType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DecisionType",
           "required": true,
           "typeClasses": []
         },
@@ -276,22 +330,40 @@
             }
           }
         },
-        "isApproved": {
+        "isBinding": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsApproved",
-          "required": true,
+          "displayName": "IsBinding",
+          "required": false,
           "typeClasses": []
         },
-        "recordType": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RecordType",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "rationale": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Rationale",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -318,7 +390,7 @@
     },
     "deactivate-infrastructure-node": {
       "apiName": "deactivate-infrastructure-node",
-      "description": "Mark an infrastructure node as unhealthy and schedule it for decommissioning.",
+      "description": "Deactivates an infrastructure node and drains its hosted artifacts.",
       "displayName": "Deactivate Infrastructure Node",
       "operations": [
         {
@@ -327,9 +399,18 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "cpuCapacity": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "CpuCapacity",
@@ -425,21 +506,21 @@
             }
           }
         },
-        "isHealthy": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsHealthy",
+          "displayName": "IsActive",
           "required": false,
           "typeClasses": []
         },
-        "memoryGb": {
+        "memoryCapacityGiB": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "MemoryGb",
+          "displayName": "MemoryCapacityGiB",
           "required": false,
           "typeClasses": []
         },
@@ -452,13 +533,40 @@
           "required": true,
           "typeClasses": []
         },
-        "region": {
+        "nodeRole": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Region",
+          "displayName": "NodeRole",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "provisionedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ProvisionedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -485,7 +593,7 @@
     },
     "deploy-artifact": {
       "apiName": "deploy-artifact",
-      "description": "Trigger a deployment of the selected cloud artifact through its associated pipeline.",
+      "description": "Initiates a governed deployment of a cloud artifact through its associated pipeline.",
       "displayName": "Deploy Artifact",
       "operations": [
         {
@@ -503,13 +611,31 @@
           "required": true,
           "typeClasses": []
         },
-        "artifactType": {
+        "artifactVersion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactType",
+          "displayName": "ArtifactVersion",
           "required": true,
+          "typeClasses": []
+        },
+        "buildDurationSeconds": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "BuildDurationSeconds",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -601,21 +727,30 @@
             }
           }
         },
-        "isDeployed": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsDeployed",
-          "required": false,
-          "typeClasses": []
-        },
         "lastDeployedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "LastDeployedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -636,15 +771,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "version": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Version",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.deploy-artifact",
@@ -652,7 +778,7 @@
     },
     "rerun-deployment-pipeline": {
       "apiName": "rerun-deployment-pipeline",
-      "description": "Manually trigger a re-execution of the deployment pipeline for the selected artifact.",
+      "description": "Triggers a re-execution of a failed or completed deployment pipeline.",
       "displayName": "Rerun Deployment Pipeline",
       "operations": [
         {
@@ -661,6 +787,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -750,12 +894,12 @@
             }
           }
         },
-        "lastRunAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastRunAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -768,31 +912,49 @@
           "required": true,
           "typeClasses": []
         },
-        "runCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RunCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "successRate": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "SuccessRate",
-          "required": false,
-          "typeClasses": []
-        },
-        "triggerEvent": {
+        "pipelineStatus": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TriggerEvent",
+          "displayName": "PipelineStatus",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "retryCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RetryCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "startedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "StartedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalDurationSeconds": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TotalDurationSeconds",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -820,117 +982,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-.github under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CloudArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -942,24 +1096,35 @@
           "apiName": "deployingPipelines",
           "cardinality": "MANY",
           "displayName": "deployingPipelines",
-          "linkTypeRid": "ri.CloudArtifact.deployed-by-pipeline.DeploymentPipeline",
+          "linkTypeRid": "ri.CloudArtifact.artifact-deployed-via-pipeline.DeploymentPipeline",
           "objectTypeApiName": "DeploymentPipeline",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governingPolicies",
-          "cardinality": "MANY",
-          "displayName": "governingPolicies",
-          "linkTypeRid": "ri.CloudArtifact.governed-by-policy.PolicyDefinition",
-          "objectTypeApiName": "PolicyDefinition",
+          "apiName": "hostingNode",
+          "cardinality": "ONE",
+          "displayName": "hostingNode",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.InfrastructureNode.node-hosts-artifact.CloudArtifact",
+          "objectTypeApiName": "InfrastructureNode",
           "status": "ACTIVE"
         },
         {
-          "apiName": "hostingNodes",
-          "cardinality": "MANY",
-          "displayName": "hostingNodes",
-          "linkTypeRid": "ri.CloudArtifact.hosted-on-node.InfrastructureNode",
-          "objectTypeApiName": "InfrastructureNode",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.cloud-itonami-governance-to-repository-anchor.CloudArtifact",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.cloud-itonami-governance-to-canonical-parent.CloudArtifact",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -967,7 +1132,7 @@
         "aliases": [],
         "apiName": "CloudArtifact",
         "datasources": [],
-        "description": "A deployable cloud resource or package managed within the Itonami platform.",
+        "description": "A deployable cloud artifact managed under governance controls.",
         "displayName": "Cloud Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -989,12 +1154,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "artifactType": {
+          "artifactVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactType",
-            "rid": "ri.CloudArtifact.artifactType",
+            "displayName": "ArtifactVersion",
+            "rid": "ri.CloudArtifact.artifactVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "buildDurationSeconds": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "BuildDurationSeconds",
+            "rid": "ri.CloudArtifact.buildDurationSeconds",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CloudArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1061,24 +1250,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDeployed": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsDeployed",
-            "rid": "ri.CloudArtifact.isDeployed",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "lastDeployedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "LastDeployedAt",
             "rid": "ri.CloudArtifact.lastDeployedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CloudArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CloudArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1108,18 +1309,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "version": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Version",
-            "rid": "ri.CloudArtifact.version",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.CloudArtifact",
@@ -1131,7 +1320,7 @@
     "DeploymentPipeline": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1144,16 +1333,25 @@
           "cardinality": "ONE",
           "displayName": "deployedArtifacts",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CloudArtifact.deployed-by-pipeline.DeploymentPipeline",
+          "linkTypeRid": "ri.CloudArtifact.artifact-deployed-via-pipeline.DeploymentPipeline",
           "objectTypeApiName": "CloudArtifact",
           "status": "ACTIVE"
         },
         {
-          "apiName": "auditRecords",
+          "apiName": "governingRecords",
           "cardinality": "MANY",
-          "displayName": "auditRecords",
-          "linkTypeRid": "ri.DeploymentPipeline.audited-by-record.GovernanceRecord",
+          "displayName": "governingRecords",
+          "linkTypeRid": "ri.DeploymentPipeline.pipeline-governed-by-record.GovernanceRecord",
           "objectTypeApiName": "GovernanceRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "constrainedPipeline",
+          "cardinality": "ONE",
+          "displayName": "constrainedPipeline",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PolicyDefinition.policy-constrains-pipeline.DeploymentPipeline",
+          "objectTypeApiName": "PolicyDefinition",
           "status": "ACTIVE"
         }
       ],
@@ -1161,7 +1359,7 @@
         "aliases": [],
         "apiName": "DeploymentPipeline",
         "datasources": [],
-        "description": "An automated pipeline that builds, tests, and deploys cloud artifacts.",
+        "description": "An orchestrated pipeline that deploys cloud artifacts through governed stages.",
         "displayName": "Deployment Pipeline",
         "icon": {
           "color": "#2D72D2",
@@ -1171,6 +1369,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DeploymentPipeline.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.DeploymentPipeline.completedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1231,12 +1453,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastRunAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastRunAt",
-            "rid": "ri.DeploymentPipeline.lastRunAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DeploymentPipeline.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1255,36 +1477,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "RunCount",
-            "rid": "ri.DeploymentPipeline.runCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "successRate": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "SuccessRate",
-            "rid": "ri.DeploymentPipeline.successRate",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "triggerEvent": {
+          "pipelineStatus": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TriggerEvent",
-            "rid": "ri.DeploymentPipeline.triggerEvent",
+            "displayName": "PipelineStatus",
+            "rid": "ri.DeploymentPipeline.pipelineStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DeploymentPipeline.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "retryCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RetryCount",
+            "rid": "ri.DeploymentPipeline.retryCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "startedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "StartedAt",
+            "rid": "ri.DeploymentPipeline.startedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalDurationSeconds": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TotalDurationSeconds",
+            "rid": "ri.DeploymentPipeline.totalDurationSeconds",
             "status": {
               "type": "active"
             },
@@ -1325,7 +1571,7 @@
     "GovernanceRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1334,11 +1580,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "auditedPipelines",
+          "apiName": "governedPipeline",
           "cardinality": "ONE",
-          "displayName": "auditedPipelines",
+          "displayName": "governedPipeline",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DeploymentPipeline.audited-by-record.GovernanceRecord",
+          "linkTypeRid": "ri.DeploymentPipeline.pipeline-governed-by-record.GovernanceRecord",
           "objectTypeApiName": "DeploymentPipeline",
           "status": "ACTIVE"
         }
@@ -1347,7 +1593,7 @@
         "aliases": [],
         "apiName": "GovernanceRecord",
         "datasources": [],
-        "description": "An audit or compliance record tracking changes and approvals within the Itonami cloud environment.",
+        "description": "An audit record capturing governance decisions and approvals.",
         "displayName": "Governance Record",
         "icon": {
           "color": "#2D72D2",
@@ -1357,24 +1603,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "actorId": {
+          "approverId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorId",
-            "rid": "ri.GovernanceRecord.actorId",
+            "displayName": "ApproverId",
+            "rid": "ri.GovernanceRecord.approverId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "approvedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ApprovedAt",
-            "rid": "ri.GovernanceRecord.approvedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GovernanceRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1387,6 +1633,30 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.GovernanceRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "decidedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DecidedAt",
+            "rid": "ri.GovernanceRecord.decidedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "decisionType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DecisionType",
+            "rid": "ri.GovernanceRecord.decisionType",
             "status": {
               "type": "active"
             },
@@ -1441,24 +1711,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isApproved": {
+          "isBinding": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsApproved",
-            "rid": "ri.GovernanceRecord.isApproved",
+            "displayName": "IsBinding",
+            "rid": "ri.GovernanceRecord.isBinding",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordType": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RecordType",
-            "rid": "ri.GovernanceRecord.recordType",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GovernanceRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rationale": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Rationale",
+            "rid": "ri.GovernanceRecord.rationale",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GovernanceRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1499,7 +1793,7 @@
     "InfrastructureNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1509,19 +1803,18 @@
       "linkTypes": [
         {
           "apiName": "hostedArtifacts",
-          "cardinality": "ONE",
+          "cardinality": "MANY",
           "displayName": "hostedArtifacts",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CloudArtifact.hosted-on-node.InfrastructureNode",
+          "linkTypeRid": "ri.InfrastructureNode.node-hosts-artifact.CloudArtifact",
           "objectTypeApiName": "CloudArtifact",
           "status": "ACTIVE"
         },
         {
-          "apiName": "constrainedNodes",
+          "apiName": "governingPolicies",
           "cardinality": "ONE",
-          "displayName": "constrainedNodes",
+          "displayName": "governingPolicies",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PolicyDefinition.constrains-node.InfrastructureNode",
+          "linkTypeRid": "ri.PolicyDefinition.policy-applies-to-node.InfrastructureNode",
           "objectTypeApiName": "PolicyDefinition",
           "status": "ACTIVE"
         }
@@ -1530,7 +1823,7 @@
         "aliases": [],
         "apiName": "InfrastructureNode",
         "datasources": [],
-        "description": "A compute or storage node within the Itonami cloud infrastructure.",
+        "description": "A compute or network node within the cloud infrastructure topology.",
         "displayName": "Infrastructure Node",
         "icon": {
           "color": "#2D72D2",
@@ -1540,9 +1833,21 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.InfrastructureNode.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "cpuCapacity": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "CpuCapacity",
             "rid": "ri.InfrastructureNode.cpuCapacity",
@@ -1612,24 +1917,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isHealthy": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsHealthy",
-            "rid": "ri.InfrastructureNode.isHealthy",
+            "displayName": "IsActive",
+            "rid": "ri.InfrastructureNode.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "memoryGb": {
+          "memoryCapacityGiB": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "MemoryGb",
-            "rid": "ri.InfrastructureNode.memoryGb",
+            "displayName": "MemoryCapacityGiB",
+            "rid": "ri.InfrastructureNode.memoryCapacityGiB",
             "status": {
               "type": "active"
             },
@@ -1648,12 +1953,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "region": {
+          "nodeRole": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Region",
-            "rid": "ri.InfrastructureNode.region",
+            "displayName": "NodeRole",
+            "rid": "ri.InfrastructureNode.nodeRole",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.InfrastructureNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "provisionedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ProvisionedAt",
+            "rid": "ri.InfrastructureNode.provisionedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.InfrastructureNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1694,7 +2035,7 @@
     "PolicyDefinition": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1703,20 +2044,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedArtifacts",
-          "cardinality": "ONE",
-          "displayName": "governedArtifacts",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CloudArtifact.governed-by-policy.PolicyDefinition",
-          "objectTypeApiName": "CloudArtifact",
+          "apiName": "applicableNodes",
+          "cardinality": "MANY",
+          "displayName": "applicableNodes",
+          "linkTypeRid": "ri.PolicyDefinition.policy-applies-to-node.InfrastructureNode",
+          "objectTypeApiName": "InfrastructureNode",
           "status": "ACTIVE"
         },
         {
           "apiName": "constrainingPolicies",
           "cardinality": "MANY",
           "displayName": "constrainingPolicies",
-          "linkTypeRid": "ri.PolicyDefinition.constrains-node.InfrastructureNode",
-          "objectTypeApiName": "InfrastructureNode",
+          "linkTypeRid": "ri.PolicyDefinition.policy-constrains-pipeline.DeploymentPipeline",
+          "objectTypeApiName": "DeploymentPipeline",
           "status": "ACTIVE"
         }
       ],
@@ -1724,7 +2064,7 @@
         "aliases": [],
         "apiName": "PolicyDefinition",
         "datasources": [],
-        "description": "A governance policy that constrains or governs cloud artifact deployments and infrastructure usage.",
+        "description": "A declarative policy governing artifact deployment and infrastructure access.",
         "displayName": "Policy Definition",
         "icon": {
           "color": "#2D72D2",
@@ -1734,6 +2074,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PolicyDefinition.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1818,6 +2170,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "lastModifiedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastModifiedAt",
+            "rid": "ri.PolicyDefinition.lastModifiedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PolicyDefinition.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "policyCategory": {
             "dataType": {
               "type": "string"
@@ -1836,6 +2212,18 @@
             },
             "displayName": "PolicyName",
             "rid": "ri.PolicyDefinition.policyName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PolicyDefinition.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1872,54 +2260,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "cloudItonamiGovernanceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "cloudItonamiGovernanceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.cloud-itonami-governance-to-repository-anchor.CloudArtifact",
+          "objectTypeApiName": "CloudArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "cloudItonamiGovernanceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "cloudItonamiGovernanceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.cloud-itonami-governance-to-canonical-parent.CloudArtifact",
+          "objectTypeApiName": "CloudArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiGithub",
-    "description": "Ontology for managing cloud infrastructure artifacts, deployment pipelines, and governance records within the Itonami platform ecosystem.",
-    "displayName": "Itonami Cloud Artifact Ontology",
+    "description": "A Palantir Foundry ontology for governing cloud infrastructure artifacts, deployment pipelines, and policy compliance within the Itonami platform.",
+    "displayName": "Cloud Itonami Governance Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-github-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

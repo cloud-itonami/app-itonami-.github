@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CloudArtifact } from './CloudArtifact.js';
 import type { GovernanceRecord } from './GovernanceRecord.js';
+import type { PolicyDefinition } from './PolicyDefinition.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +19,42 @@ import type {
 
 export namespace DeploymentPipeline {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastRunAt'
+    | 'ontologyVerificationState'
     | 'pipelineName'
-    | 'runCount'
-    | 'successRate'
-    | 'triggerEvent'
+    | 'pipelineStatus'
+    | 'repositoryAnchorId'
+    | 'retryCount'
+    | 'startedAt'
+    | 'totalDurationSeconds'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly auditRecords: GovernanceRecord.ObjectSet;
+    readonly constrainedPipeline: $SingleLinkAccessor<PolicyDefinition>;
     readonly deployedArtifacts: $SingleLinkAccessor<CloudArtifact>;
+    readonly governingRecords: GovernanceRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -70,9 +88,9 @@ export namespace DeploymentPipeline {
     /**
      *   property status: active
      *
-     *   display name: 'LastRunAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastRunAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +100,33 @@ export namespace DeploymentPipeline {
     /**
      *   property status: active
      *
-     *   display name: 'RunCount'
+     *   display name: 'PipelineStatus'
      */
-    readonly runCount: $PropType['integer'] | undefined;
+    readonly pipelineStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SuccessRate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly successRate: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TriggerEvent'
+     *   display name: 'RetryCount'
      */
-    readonly triggerEvent: $PropType['string'] | undefined;
+    readonly retryCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalDurationSeconds'
+     */
+    readonly totalDurationSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +169,7 @@ export interface DeploymentPipeline extends $ObjectTypeDefinition {
     strictProps: DeploymentPipeline.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeploymentPipeline';
-    description: 'An automated pipeline that builds, tests, and deploys cloud artifacts.';
+    description: 'An orchestrated pipeline that deploys cloud artifacts through governed stages.';
     displayName: 'Deployment Pipeline';
     icon: {
       type: 'blueprint';
@@ -148,19 +178,32 @@ export interface DeploymentPipeline extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditRecords: $ObjectMetadata.Link<GovernanceRecord, true>;
+      constrainedPipeline: $ObjectMetadata.Link<PolicyDefinition, false>;
       deployedArtifacts: $ObjectMetadata.Link<CloudArtifact, false>;
+      governingRecords: $ObjectMetadata.Link<GovernanceRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,9 +237,9 @@ export interface DeploymentPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastRunAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +249,33 @@ export interface DeploymentPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RunCount'
+       *   display name: 'PipelineStatus'
        */
-      runCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      pipelineStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SuccessRate'
+       *   display name: 'RepositoryAnchorId'
        */
-      successRate: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TriggerEvent'
+       *   display name: 'RetryCount'
        */
-      triggerEvent: $PropertyDef<'string', 'nullable', 'single'>;
+      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalDurationSeconds'
+       */
+      totalDurationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
